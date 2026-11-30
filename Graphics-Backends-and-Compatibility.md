@@ -35,9 +35,23 @@ flowchart TD
 
 ---
 
-## Native OpenGL Targets (1.20.1, 1.21.1, 26.1.2)
+## Native OpenGL Targets (1.20.1, 1.21.1, 26.1.2) — Unified `LumenGpu` DirectGL HAL
 
-Minecraft **1.20.1 (Forge / Fabric)**, **1.21.1 (NeoForge / Fabric)**, and **26.1.2 (NeoForge / Fabric)** run natively on OpenGL 3.3+ / 4.3+ with full feature parity: built-in RGBA16F HDR Bloom, custom GLSL 330 Core material shaders, scene depth soft particles, complete Photon `.fx` timelines/forcefields/collisions/sub-emitters, zero-readback GPU Niagara SSBO direct draw & GPU bitonic sorting, Nanite cluster LOD meshes, 3D Gaussian Splatting, RVT, Groom hair strands, volumetric fog/decals/lights, 3D OpenAL spatial audio, and lock-free work-stealing multi-threaded simulation.
+Minecraft **1.20.1 (Forge / Fabric)**, **1.21.1 (NeoForge / Fabric)**, and **26.1.2 (NeoForge / Fabric)** share the unified `LumenGpu` hardware abstraction layer via the dedicated **DirectGL** backend (OpenGL 3.3+ / 4.3+ with deferred pass bindings, FBO draw-buffer restoration, isolated GL state guards, and single-mip sampler handling): built-in RGBA16F HDR Bloom, custom GLSL 330 Core material shaders, scene depth soft particles, complete Photon `.fx` timelines/forcefields/collisions/sub-emitters, pure-Java Effekseer (`.efkefc` / `.efk`), zero-readback GPU Niagara SSBO direct draw & GPU Ribbon, GPU-driven JSON particles (`-Dlumenfx.disableJsonGpu=true` fallback toggle), Nanite cluster LOD meshes, 3D Gaussian Splatting, RVT, Groom hair strands, volumetric fog/decals/lights, 3D OpenAL spatial audio, and lock-free work-stealing multi-threaded simulation.
+
+---
+
+## Core Rendering & Scalability Architecture (`0.4.0`)
+
+- **Renderpearl 26.2 / 26.3 & Vulkan OIT**: Deep Renderpearl integration with Order-Independent Transparency (OIT) compositing on 26.2 & 26.3 alongside automatic OpenGL fallback.
+- **Decoupled Extract / Draw & Shader/Pipeline Cache**: Separates frame extraction snapshots from backend draw submission and caches compiled shaders, pipelines, and uniform layouts across frames.
+- **GPU-Driven VFX, GPU Ribbon, Particle Budget & Dynamic LOD**: Runs eligible JSON v1 sprites and Niagara/JSON ribbons on GPU compute + indirect draw, bounded by global particle budgets (`LumenGlobalFxBudget`) and distance-based dynamic LOD (`LumenDynamicLodPolicy`).
+- **Centralized VRAM / GPU Resource Pool**: Pools transient vertex, index, uniform, and storage buffers to avoid per-frame allocations and reclaims resources cleanly on reload or world switch.
+- **Vibrant Visuals (`.texture_set.json`) & Terrain Collision Bridges**: Resolves Bedrock/Minecraft PBR texture sets (`VibrantTextureSetLoader` / `VibrantMaterialBridge`) and integrates Minecraft block/terrain collision queries.
+- **Runtime Tuning Flags (Optional JVM Properties)**:
+  - `-Dlumenfx.disableJsonGpu=true` — force CPU path for JSON particle emitters
+  - `-Dlumenfx.disableNativeVm=true` — disable native SIMD Niagara VectorVM kernels
+  - `-Dlumenfx.maxWorkers=<N>` — override simulation worker thread count
 
 ---
 
@@ -49,8 +63,10 @@ Fabric builds require Fabric API for the matching Minecraft version. LDLib2, Kil
 | :--- | :---: | :--- |
 | **Iris** | Optional | On 26.2 & 26.3, automatically selects OpenGL and integrates scene color, depth, and exposure with active shader packs. |
 | **Sodium** | Optional | Compatible on both Vulkan (26.2 / 26.3) and OpenGL paths with full chunk-depth & scene compositing. |
-| **GeckoLib (4.x / 5.x)** | Optional | Enables Blockbench `particle_effects` keyframe routing to LumenFX with 3D locator/bone position & rotation tracking across all 10 targets (see [[GeckoLib & KBR Keyframes\|GeckoLib-and-KBR-Keyframes]]). |
-| **KBR (KltytonBedrockRuntime)** | Optional | Full rendering co-install compatibility plus seamless keyframe coexistence (unmatched IDs pass through to KBR Bedrock/SnowStorm particles, and KBR native animation fallbacks route to LumenFX). |
+| **GeckoLib (4.x / 5.x)** | Optional | Preserves native callback-only semantics (no unsolicited auto-spawning); calling `LumenFxKeyframeBridge.trigger(...)` inside a callback automatically enables 3D locator/bone tracking and reset cleanup (see [[Animation Particle Keyframes\|GeckoLib-and-KBR-Keyframes]]). |
+| **KBR / KBR-Lite (KltytonBedrockRuntime)** | Optional | Full rendering co-install compatibility plus seamless keyframe coexistence at KBR's dispatchers (prevents KBR unknown-ID errors independent of Mixin apply order), and routes full KBR native animation fallbacks to LumenFX. |
+| **PAL / PALMore** | Optional | Preserves native callback-only semantics (no unsolicited auto-spawning); calling `LumenFxKeyframeBridge.trigger(...)` inside a PAL/PALMore callback automatically tracks animated player bones (including native X-bend and PALMore 3-axis bend/position/scale) and cleans up on controller reset/stop. |
+| **AnimCue (`interactive_animation` 0.1.2+)** | Optional | Follows Vanilla → KBR → LumenFX priority to auto-play LumenFX keyframes in both local client and server-synced multiplayer scenes, with per-participant locator isolation, 3D bone/bend tracking, and automatic cleanup on scene finish. |
 | **KilaGraph** | Optional (NeoForge 26.2) | When both `kilagraph` and `ldlib2` are installed alongside LumenFX, Photon `.fx` shader-graph materials automatically activate via reflective soft-compat bridge. |
 
 All optional dependencies are declared with open compatible version ranges (never pinned to a single exact release).
