@@ -1,20 +1,10 @@
 <p align="right">
-  <a href="Fork-and-Licensing">English</a> | <strong>简体中文</strong>
+  <a href="Licensing">English</a> | <strong>简体中文</strong>
 </p>
 
-# 开源许可与净室独立声明
-
-## 项目独立性与第三方代码清退说明
+# 开源许可说明
 
 **LumenFX 是一款独立原创、基于 MIT 许可证开源的 Minecraft 跨引擎粒子特效运行库。**
-
-此前曾引入本仓库、源自或对应以下项目的全部源代码、着色器、模型与适配层均已**彻底移除**：
-- **Photon**（`com.lowdragmc.photon.*`、`assets/photon/**`，CC BY-NC-SA 4.0）
-- **LDLib2**（`com.kltyton.lumenfx.internal.photon.**`）
-- **KilaGraph**（`common/src/compat/kilagraph/**`）
-- **Darius Bacon `expr`**（`expr.*`）
-
-LumenFX **不是** Photon 的衍生分支，亦与 Photon、LDLib2、KilaGraph、Low-Drag-MC 或 KilaBash 无任何代码继承、授权或从属关系。`.fx` 资产兼容已通过完全原创的独立净室 NBT 解析与 LumenFX IR 编译层（`com.kltyton.lumenfx.effect.asset.fx.*`）实现，绝不包含任何 Photon 或 LDLib2 源码与资源。
 
 ---
 

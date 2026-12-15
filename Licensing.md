@@ -1,28 +1,16 @@
 <p align="right">
-  <strong>English</strong> | <a href="Fork-and-Licensing-zh">简体中文</a>
+  <strong>English</strong> | <a href="Licensing-zh">简体中文</a>
 </p>
 
-# Licensing & Clean-Room Notice
-
-## Independence & Removal of Previously Bundled Third-Party Code
+# Licensing Notice
 
 **LumenFX is an independent, original, MIT-licensed cross-engine VFX runtime for Minecraft.**
-
-All previously bundled code, shaders, models, and compatibility shims derived from or mirroring:
-- **Photon** (`com.lowdragmc.photon.*`, `assets/photon/**`, CC BY-NC-SA 4.0)
-- **LDLib2** (`com.kltyton.lumenfx.internal.photon.**`)
-- **KilaGraph** (`common/src/compat/kilagraph/**`)
-- **Darius Bacon `expr`** (`expr.*`)
-
-have been **completely removed** from this repository.
-
-LumenFX is **not** a fork of, affiliated with, endorsed by, or derived from Photon, LDLib2, KilaGraph, Low-Drag-MC, or KilaBash. Compatibility with `.fx` archives is implemented independently via a clean-room NBT reader and LumenFX IR compiler (`com.kltyton.lumenfx.effect.asset.fx.*`) without incorporating any Photon or LDLib2 source code or assets.
 
 ---
 
 ## License Summary
 
-Each remaining component in this repository is governed by its respective license (also summarized in root [`NOTICE`](https://github.com/kltyton/LumenFX/blob/main/NOTICE)):
+Each component in this repository is governed by its respective license (also summarized in root [`NOTICE`](https://github.com/kltyton/LumenFX/blob/main/NOTICE)):
 
 1. **LumenFX Original Code, Assets & Offline Authoring Tools**
    - Copyright © 2026 kltyton
